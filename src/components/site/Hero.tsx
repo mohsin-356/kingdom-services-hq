@@ -122,20 +122,9 @@ export function Hero() {
 
         {/* ===== CENTER CONTENT ===== */}
         <motion.div
-          className="relative z-20 flex flex-1 flex-col items-center justify-center px-6"
+          className="relative z-20 flex flex-1 flex-col items-center justify-center px-6 pt-20"
           style={{ y: contentY }}
         >
-          {/* Top center badge */}
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.4, duration: 0.5 }}
-            className="mx-auto mb-6 flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md ring-1 ring-white/20"
-          >
-            <MapPin className="h-3.5 w-3.5" />
-            Serving Jackson, MS & 50 miles around
-          </motion.div>
-
           <div className="relative mx-auto max-w-6xl text-center">
             {/* Headline */}
             <h1 className="font-bold tracking-tight text-white">
@@ -187,12 +176,23 @@ export function Hero() {
               Junk Removal & Moving — done right by a real local crew.
             </motion.p>
 
+            {/* Service area badge */}
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 1.05, duration: 0.5 }}
+              className="mx-auto mt-4 mb-6 flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md ring-1 ring-white/20 w-fit"
+            >
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              Serving Jackson, MS — Up to 130 Miles Out
+            </motion.div>
+
             {/* CTA row */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.15, duration: 0.6 }}
-              className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+              transition={{ delay: 1.25, duration: 0.6 }}
+              className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row"
             >
               <Link
                 href="/booking"

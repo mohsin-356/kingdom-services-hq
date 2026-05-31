@@ -1,80 +1,117 @@
-import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/mongodb";
-import Booking from "@/models/Booking";
-import User from "@/models/User";
+import { NextRequest, NextResponse } from 'next/server'
+import connectDB from '@/lib/mongodb'
+import { Booking } from '@/models/Booking'
+import { User } from '@/models/User'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/nextauth'
+import { sendBookingConfirmation, sendAdminBookingAlert } from '@/lib/mailer'
+import crypto from 'crypto'
 
-// GET all bookings
-export async function GET(request: NextRequest) {
+function generateRef(): string {
+  return 'KCS-' + crypto.randomBytes(3).toString('hex').toUpperCase()
+}
+
+export async function POST(req: NextRequest) {
   try {
-    await connectDB();
-    const { searchParams } = new URL(request.url);
-    const status = searchParams.get("status");
-    const serviceType = searchParams.get("serviceType");
-    const search = searchParams.get("search");
+    await connectDB()
+    const body = await req.json()
+    const session = await getServerSession(authOptions)
 
-    let query: Record<string, unknown> = {};
-    if (status && status !== "all") query.status = status;
-    if (serviceType && serviceType !== "all") query.service_type = serviceType;
-    if (search) {
-      query.$or = [
-        { customer_name: { $regex: search, $options: "i" } },
-        { phone: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
-        { booking_ref: { $regex: search, $options: "i" } },
-      ];
+    let userId = null
+    let isNewUser = false
+
+    if (session?.user?.email) {
+      const user = await User.findOne({ email: session.user.email })
+      if (user) userId = user._id
+    }
+    else if (body.email) {
+      let user = await User.findOne({ email: body.email })
+      if (!user) {
+        const setupToken = crypto.randomBytes(32).toString('hex')
+        user = await User.create({
+          name: body.customer_name,
+          email: body.email,
+          phone: body.phone,
+          role: 'user',
+          password_set: false,
+          password_setup_token: setupToken,
+          password_setup_expires: new Date(Date.now() + 48 * 60 * 60 * 1000),
+        })
+        isNewUser = true
+        const { sendPasswordSetupEmail } = await import('@/lib/mailer')
+        sendPasswordSetupEmail(user, setupToken).catch(console.error)
+      }
+      userId = user._id
     }
 
-    const bookingsRaw = await Booking.find(query).sort({ created_at: -1 }).lean();
-    const bookings = bookingsRaw.map((b: any) => ({
-      ...b,
-      id: b._id.toString(),
-    }));
-    return NextResponse.json({ success: true, data: bookings });
-  } catch (error) {
-    console.error("[bookings] GET failed", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to fetch bookings" },
-      { status: 500 }
-    );
+    const booking = await Booking.create({
+      ...body,
+      booking_ref: generateRef(),
+      user_id: userId,
+      guest_email: userId ? null : body.email,
+    })
+
+    if (userId) {
+      await User.findByIdAndUpdate(userId, {
+        $inc: { total_bookings: 1, pending_bookings: 1 }
+      })
+    }
+
+    if (body.email) {
+      sendBookingConfirmation(booking).catch(console.error)
+    }
+    sendAdminBookingAlert(booking).catch(console.error)
+
+    return NextResponse.json({ success: true, booking, isNewUser }, { status: 201 })
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 })
   }
 }
 
-// POST create new booking
-export async function POST(request: NextRequest) {
+export async function GET(req: NextRequest) {
   try {
-    await connectDB();
-    const body = await request.json();
+    await connectDB()
+    const session = await getServerSession(authOptions)
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    // Auto-register user if email is provided
-    if (body.email && body.email.trim()) {
-      const existingUser = await User.findOne({ email: body.email.trim().toLowerCase() });
-      if (!existingUser) {
-        await User.create({
-          name: body.customer_name || "Guest Customer",
-          email: body.email.trim().toLowerCase(),
-          role: "user",
-        });
+    const { searchParams } = new URL(req.url)
+    const page   = parseInt(searchParams.get('page') || '1')
+    const limit  = parseInt(searchParams.get('limit') || '10')
+    const status = searchParams.get('status')
+    const search = searchParams.get('search')
+    const from   = searchParams.get('from')
+    const to     = searchParams.get('to')
+    const skip   = (page - 1) * limit
+
+    let query: any = {}
+
+    if (session.user.role === 'admin') {
+      if (status && status !== 'all') query.status = status
+      if (search) query.$or = [
+        { customer_name: { $regex: search, $options: 'i' } },
+        { email: { $regex: search, $options: 'i' } },
+        { booking_ref: { $regex: search, $options: 'i' } },
+        { service_type: { $regex: search, $options: 'i' } },
+        { phone: { $regex: search, $options: 'i' } },
+      ]
+      if (from || to) {
+        query.created_at = {}
+        if (from) query.created_at.$gte = new Date(from)
+        if (to)   query.created_at.$lte = new Date(to + 'T23:59:59')
       }
+    } else {
+      const user = await User.findOne({ email: session.user.email })
+      if (!user) return NextResponse.json({ bookings: [] })
+      query.user_id = user._id
     }
 
-    // Generate a booking reference like KCS-XXXXXX
-    const bookingRef = `KCS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    const [bookings, total] = await Promise.all([
+      Booking.find(query).sort({ created_at: -1 }).skip(skip).limit(limit).lean(),
+      Booking.countDocuments(query),
+    ])
 
-    const bookingRaw = await Booking.create({
-      ...body,
-      booking_ref: bookingRef,
-    });
-    const booking = { ...bookingRaw.toObject(), id: bookingRaw._id.toString() };
-
-    return NextResponse.json(
-      { success: true, data: booking },
-      { status: 201 }
-    );
-  } catch (error) {
-    console.error("[bookings] POST failed", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to create booking" },
-      { status: 500 }
-    );
+    return NextResponse.json({ bookings, total, page, pages: Math.ceil(total / limit) })
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 })
   }
 }

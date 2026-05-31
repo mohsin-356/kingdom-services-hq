@@ -39,8 +39,8 @@ export function ServiceArea() {
               align="left"
               eyebrow="Service Area"
               title="We cover"
-              italic="50 miles around Jackson"
-              subtitle="Local to Jackson and growing. If you're within 50 miles of downtown, we can be there."
+              italic="130 miles around Jackson"
+              subtitle="Local to Jackson and growing. If you're within 130 miles of downtown, we can be there."
             />
           </ScrollReveal>
           <ScrollReveal delay={0.15}>
@@ -54,7 +54,7 @@ export function ServiceArea() {
                 </li>
               ))}
               <li className="rounded-full border border-dashed border-primary/30 px-3.5 py-1.5 text-xs font-semibold text-primary/70">
-                + 30 more
+                + more
               </li>
             </ul>
           </ScrollReveal>

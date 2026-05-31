@@ -1,1 +1,2 @@
-export { GET, POST } from "@/lib/nextauth";
+import { handlers } from "@/lib/nextauth";
+export const { GET, POST } = handlers;

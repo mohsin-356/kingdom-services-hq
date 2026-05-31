@@ -61,7 +61,7 @@ export function ServicesIntroHero() {
           {/* Left Content */}
           <div className="flex-1 lg:max-w-[60%]">
             <span className="inline-block rounded-full border border-blue-300 px-4 py-1 text-xs tracking-[0.3em] uppercase text-[#1E6FFF]">
-              Jackson, MS · 30–50 Mile Radius
+              Jackson, MS · 130 Mile Radius
             </span>
 
             <h1

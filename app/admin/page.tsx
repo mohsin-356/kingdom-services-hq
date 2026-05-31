@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { signOut, useSession } from "next-auth/react";
+import { LogoutDialog } from "@/components/site/LogoutDialog";
 import { getBookingsAction, updateBookingStatusAction, type BookingRow } from "@/lib/actions";
 import {
   Crown,
@@ -35,24 +36,8 @@ export default function AdminDashboardPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortNewestFirst, setSortNewestFirst] = useState(true);
   const [page, setPage] = useState(1);
-  const [currentUser, setCurrentUser] = useState<{ name: string; email: string } | null>(null);
   const perPage = 10;
   const { data: nextAuthSession } = useSession();
-
-  useEffect(() => {
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then(async (res) => {
-        if (!res.ok) {
-          router.push("/admin/login");
-          return;
-        }
-        const data = await res.json();
-        if (data.user) {
-          setCurrentUser({ name: data.user.name, email: data.user.email });
-        }
-      })
-      .catch(() => router.push("/admin/login"));
-  }, [router]);
 
   const { data: bookings, isLoading, error } = useQuery<BookingRow[]>({
     queryKey: ["admin-bookings"],
@@ -67,14 +52,16 @@ export default function AdminDashboardPage() {
     },
   });
 
+  const [logoutOpen, setLogoutOpen] = useState(false);
+
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     await signOut({ redirect: false });
-    router.push("/admin/login");
+    window.location.href = "/";
   }
 
-  const displayName = currentUser?.name || nextAuthSession?.user?.name || "Admin";
-  const displayEmail = currentUser?.email || nextAuthSession?.user?.email || "";
+  const displayName = nextAuthSession?.user?.name || "Admin";
+  const displayEmail = (nextAuthSession?.user?.email as string) || "";
 
   const filtered = (bookings ?? []).filter((b) => {
     const matchesSearch =
@@ -104,7 +91,7 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <section className="relative min-h-screen overflow-hidden bg-surface-2 px-6 py-10 md:px-10">
+    <section className="relative min-h-screen overflow-hidden bg-white px-6 py-10 md:px-10">
       <div className="pointer-events-none absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-primary/5 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 -left-40 h-[400px] w-[400px] rounded-full bg-accent/5 blur-3xl" />
 
@@ -130,7 +117,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
             <Link href="/" className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-muted">View site</Link>
-            <button onClick={handleLogout} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+            <button onClick={() => setLogoutOpen(true)} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
               <LogOut className="h-3.5 w-3.5" /> Sign out
             </button>
           </div>
@@ -233,6 +220,7 @@ export default function AdminDashboardPage() {
           )}
         </div>
       </div>
+      <LogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} onConfirm={handleLogout} />
     </section>
   );
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
-import { Navbar } from "@/components/site/Navbar";
-import { Footer } from "@/components/site/Footer";
+import { ConditionalNavbar } from "@/components/site/ConditionalNavbar";
+import { ConditionalFooter } from "@/components/site/ConditionalFooter";
 import { CustomCursor } from "@/components/site/CustomCursor";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { SessionProvider } from "@/components/providers/SessionProvider";
@@ -10,7 +10,7 @@ import { SessionProvider } from "@/components/providers/SessionProvider";
 export const metadata: Metadata = {
   title: "Kingdom Come Services | Junk Removal & Moving in Jackson, MS",
   description:
-    "Professional junk removal, moving, furniture hauling & debris removal in Jackson, Mississippi. 3-man crew, 4 years experience, 50-mile service radius. Free estimates.",
+    "Professional junk removal, moving, furniture hauling & debris removal in Jackson, Mississippi. 3-man crew, 4 years experience, 130-mile service radius. Free estimates.",
   openGraph: {
     type: "website",
     siteName: "Kingdom Come Services",
@@ -40,9 +40,9 @@ export default function RootLayout({
         <SessionProvider>
           <QueryProvider>
             <div className="flex min-h-screen flex-col bg-background text-foreground">
-              <Navbar />
+              <ConditionalNavbar />
               <main className="flex-1">{children}</main>
-              <Footer />
+              <ConditionalFooter />
             </div>
             <Toaster richColors position="top-right" />
           </QueryProvider>

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { PhoneCall, CalendarCheck, CheckCircle } from "lucide-react";
+import { Camera, PhoneCall, CheckCircle } from "lucide-react";
 import { SectionHeader } from "./SectionHeader";
 import { ScrollReveal } from "./ScrollReveal";
 import { MagicCard } from "./MagicCard";
@@ -9,21 +9,21 @@ import { MagicCard } from "./MagicCard";
 const STEPS = [
   {
     n: "01",
-    icon: PhoneCall,
-    title: "Call or Book Online",
-    desc: "Tell us what you need removed or moved. Free estimate in minutes.",
+    icon: Camera,
+    title: "Send Photos First",
+    desc: "For accurate estimates, send photos of your job via our booking form.",
   },
   {
     n: "02",
-    icon: CalendarCheck,
-    title: "We Show Up On Time",
-    desc: "Our crew arrives at your scheduled slot with all the gear.",
+    icon: PhoneCall,
+    title: "Get Your Quote",
+    desc: "We review your photos and give you a firm, fair estimate fast.",
   },
   {
     n: "03",
     icon: CheckCircle,
-    title: "Space Cleared, You Relax",
-    desc: "We do the lifting, clean up, and haul everything away.",
+    title: "We Handle the Rest",
+    desc: "Crew arrives on time, completes the job, and leaves your space spotless.",
   },
 ];
 

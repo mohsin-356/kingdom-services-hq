@@ -124,7 +124,7 @@ export function CTAGold() {
             transitionDelay: "1s",
           }}
         >
-          Call, text, or book online. Same-day availability in Jackson and up to 50 miles out.
+          Call, text, or book online. Same-day availability in Jackson and up to 130 miles out.
         </p>
 
         <div

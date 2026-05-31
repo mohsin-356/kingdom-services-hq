@@ -32,7 +32,7 @@ const FEATURES = [
   {
     icon: DollarSign,
     title: "Transparent Pricing",
-    body: "$250–$300 base rate in Jackson. $50–$125 travel fee for 30–50 mile jobs. You always know exactly what you're paying before we start. No hidden fees. No surprises.",
+    body: "Pricing is negotiable depending on project scope. All jobs within 130 miles of Jackson, MS covered. You always know exactly what you're paying before we start. No hidden fees. No surprises.",
   },
 ];
 

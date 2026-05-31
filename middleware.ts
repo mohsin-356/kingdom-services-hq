@@ -1,56 +1,56 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifyJWT } from "@/lib/auth";
-import { jwtVerify } from "jose";
+import { getToken } from "next-auth/jwt";
 
-export async function middleware(request: NextRequest) {
-  const response = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
+async function getTokenRole(request: NextRequest): Promise<{ authenticated: boolean; role: string | null }> {
+  // getToken decrypts the NextAuth JWE session token and handles
+  // both dev (next-auth.session-token) and prod (__Secure-...) cookie names.
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET,
   });
 
-  // Protect admin routes
-  if (
-    request.nextUrl.pathname.startsWith("/admin") &&
-    request.nextUrl.pathname !== "/admin/login"
-  ) {
-    const authToken = request.cookies.get("auth_token")?.value;
-    let isAdmin = false;
+  if (token) {
+    return { authenticated: true, role: (token.role as string) ?? null };
+  }
 
-    if (authToken) {
-      const payload = await verifyJWT(authToken);
-      if (payload && payload.role === "admin") {
-        isAdmin = true;
-      }
-    }
+  return { authenticated: false, role: null };
+}
 
-    // Also accept NextAuth session token for Google OAuth users
-    if (!isAdmin) {
-      const nextAuthToken = request.cookies.get("next-auth.session-token")?.value;
-      if (nextAuthToken && process.env.NEXTAUTH_SECRET) {
-        try {
-          const secret = new TextEncoder().encode(process.env.NEXTAUTH_SECRET);
-          const { payload } = await jwtVerify(nextAuthToken, secret, { clockTolerance: 60 });
-          if (payload.role === "admin") {
-            isAdmin = true;
-          }
-        } catch {
-          // invalid next-auth token
-        }
-      }
-    }
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const auth = await getTokenRole(request);
 
-    if (!isAdmin) {
+  // Admin routes (except login page)
+  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
+    if (!auth.authenticated || auth.role !== "admin") {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
   }
 
-  return response;
+  // Already authenticated admin trying to access /admin/login
+  if (pathname === "/admin/login" && auth.authenticated && auth.role === "admin") {
+    return NextResponse.redirect(new URL("/admin", request.url));
+  }
+
+  // Protected user route
+  if (pathname.startsWith("/dashboard")) {
+    if (!auth.authenticated) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+  }
+
+  // Already authenticated user on login page
+  if (pathname === "/login" && auth.authenticated) {
+    if (auth.role === "admin") {
+      return NextResponse.redirect(new URL("/admin", request.url));
+    }
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.png$).*)"],
 };

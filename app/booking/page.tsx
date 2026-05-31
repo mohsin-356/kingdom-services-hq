@@ -13,6 +13,9 @@ import {
   HardHat,
   Package,
   Recycle,
+  Droplets,
+  Car,
+  AlertTriangle,
   ChevronLeft,
   ChevronRight,
   Check,
@@ -266,6 +269,9 @@ function Step0Service({ value, onChange, direction }: { value: string; onChange:
     "debris-hauling": HardHat,
     "packing-loading": Package,
     "scrap-metal": Recycle,
+    "pressure-washing": Droplets,
+    "vehicle-haul-off": Car,
+    "hazardous-cleanup": AlertTriangle,
   };
 
   return (

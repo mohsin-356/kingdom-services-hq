@@ -1,4 +1,4 @@
-import { Truck, Package, Sofa, HardHat, Recycle, Boxes, Home, Warehouse } from "lucide-react";
+import { Truck, Package, Sofa, HardHat, Recycle, Boxes, Home, Warehouse, Droplets, Car, AlertTriangle } from "lucide-react";
 
 const ITEMS = [
   { label: "Junk Removal", icon: Truck },
@@ -7,8 +7,9 @@ const ITEMS = [
   { label: "Debris Hauling", icon: HardHat },
   { label: "Scrap Metal", icon: Recycle },
   { label: "Packing & Loading", icon: Boxes },
-  { label: "Estate Cleanouts", icon: Home },
-  { label: "Storage Moves", icon: Warehouse },
+  { label: "Pressure Washing", icon: Droplets },
+  { label: "Vehicle Haul-Off", icon: Car },
+  { label: "Hazardous Cleanup", icon: AlertTriangle },
 ];
 
 export function TrustStrip() {

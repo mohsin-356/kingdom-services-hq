@@ -12,7 +12,7 @@ const PASSWORD_KEY = "kcs_admin_pass";
 const DEFAULTS: AdminSettings = {
   phone: "(601) 555-0198",
   email: "hello@kingdomcomeservices.com",
-  serviceRadius: "30–50 miles around Jackson, MS",
+  serviceRadius: "130 miles around Jackson, MS",
   pricingNotes: "Exact pricing discussed before every job. Call or book online for a free estimate.",
   password: "KCS2024!",
 };

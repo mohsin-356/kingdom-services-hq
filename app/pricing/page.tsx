@@ -40,7 +40,7 @@ export default function PricingPage() {
               onChange={(e) => setService(e.target.value)}
               className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
-              {["Junk Removal", "Moving Help", "Furniture", "Debris", "Packing", "Scrap Metal"].map((s) => (
+              {["Junk Removal", "Moving Help", "Debris Removal", "Pressure Washing", "Vehicle Haul-Off", "Hazardous Cleanup", "Packing & Loading", "Scrap Metal"].map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>
@@ -51,7 +51,7 @@ export default function PricingPage() {
             <input
               type="range"
               min={0}
-              max={50}
+              max={130}
               value={dist}
               onChange={(e) => setDist(parseInt(e.target.value))}
               className="mt-3 w-full accent-[oklch(0.43_0.21_265)]"

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
-import User from "@/models/User";
-import { signJWT, setAuthCookie } from "@/lib/auth";
+import { User } from "@/models/User";
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,15 +24,6 @@ export async function POST(request: NextRequest) {
     }
 
     const user = await User.create({ name, email, password });
-
-    const token = await signJWT({
-      sub: user._id.toString(),
-      email: user.email,
-      name: user.name,
-      role: user.role,
-    });
-
-    await setAuthCookie(token);
 
     return NextResponse.json({
       success: true,

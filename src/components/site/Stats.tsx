@@ -6,7 +6,7 @@ import { MagicCard } from "./MagicCard";
 const STATS = [
   { value: 500, suffix: "+", label: "Jobs Completed" },
   { value: 4, suffix: "+", label: "Years Experience" },
-  { value: 50, suffix: "mi", label: "Service Radius" },
+  { value: 130, suffix: "mi", label: "Service Radius" },
   { value: 3, suffix: "", label: "Expert Crew" },
 ];
 

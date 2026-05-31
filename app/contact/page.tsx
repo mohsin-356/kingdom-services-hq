@@ -3,12 +3,14 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { PhoneCall, Mail, MapPin, Clock } from "lucide-react";
 import { SectionHeader } from "@/components/site/SectionHeader";
 import { BUSINESS, SERVICES, TIME_SLOTS } from "@/lib/services";
 import { submitBookingAction } from "@/lib/actions";
+import { useEffect } from "react";
 
 const Schema = z.object({
   customer_name: z.string().trim().min(2, "Name is required").max(100),
@@ -23,21 +25,42 @@ const Schema = z.object({
 type FormData = z.infer<typeof Schema>;
 
 export default function ContactPage() {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormData>({
+  const { data: session } = useSession();
+  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(Schema),
     defaultValues: { service_type: SERVICES[0].title },
   });
 
+  useEffect(() => {
+    if (session?.user) {
+      setValue('customer_name', session.user.name || '');
+      setValue('email', session.user.email || '');
+    }
+  }, [session, setValue]);
+
   const m = useMutation<
-    { booking_ref: string },
+    { booking_ref: string; isNewUser?: boolean },
     Error,
     FormData
   >({
     mutationFn: (data) => submitBookingAction(data),
     onSuccess: (r) => {
-      toast.success(`Request received! Reference: ${r.booking_ref}`, {
-        description: "We'll get back to you within the hour.",
-      });
+      if (r.isNewUser) {
+        toast.success(`✅ Booking received! Reference: ${r.booking_ref}`, {
+          description: "Check your email — we've created an account for you to track your booking!",
+          duration: 6000,
+        });
+      } else if (!session) {
+        toast.success(`✅ Booking received! Reference: ${r.booking_ref}`, {
+          description: "Check your email for confirmation. Log in to track your booking.",
+          duration: 5000,
+        });
+      } else {
+        toast.success(`Booking received! Reference: ${r.booking_ref}`, {
+          description: "We'll contact you within 2 hours. Check 'My Bookings' to track status.",
+          duration: 5000,
+        });
+      }
       reset();
     },
     onError: (e: Error) => toast.error(e.message || "Something went wrong."),
@@ -106,7 +129,7 @@ export default function ContactPage() {
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li className="flex items-center gap-3"><PhoneCall className="h-4 w-4 text-primary shrink-0"/> <a href={BUSINESS.phoneHref} className="transition-colors hover:text-primary">{BUSINESS.phone}</a></li>
               <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-primary shrink-0"/> <a href={`mailto:${BUSINESS.email}`} className="transition-colors hover:text-primary">{BUSINESS.email}</a></li>
-              <li className="flex items-center gap-3"><MapPin className="h-4 w-4 text-primary shrink-0"/> {BUSINESS.city} · 50mi</li>
+              <li className="flex items-center gap-3"><MapPin className="h-4 w-4 text-primary shrink-0"/> {BUSINESS.city} · 130mi</li>
               <li className="flex items-center gap-3"><Clock className="h-4 w-4 text-primary shrink-0"/> {BUSINESS.hours}</li>
             </ul>
           </div>

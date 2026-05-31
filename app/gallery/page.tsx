@@ -2,33 +2,55 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { X, ChevronLeft, ChevronRight, ZoomIn, Loader2 } from "lucide-react";
 
-/* ─── Data ─── */
-const TABS = ["All", "Junk Removal", "Moving", "Furniture", "Before & After"] as const;
+/* ─── Types ─── */
+interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+  is_active: boolean;
+}
 
-type Tab = (typeof TABS)[number];
+interface GalleryImage {
+  _id: string;
+  title: string;
+  description?: string;
+  cloudinary_url: string;
+  cloudinary_thumbnail_url: string;
+  category: string;
+  order: number;
+  is_active: boolean;
+  created_at: string;
+}
 
 interface GalleryItem {
   src: string;
-  category: Exclude<Tab, "All">;
+  category: string;
   alt: string;
 }
 
-const ITEMS: GalleryItem[] = [
-  { src: "https://images.pexels.com/photos/4246119/pexels-photo-4246119.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Junk Removal", alt: "Junk removal cleanup" },
-  { src: "https://images.pexels.com/photos/7464706/pexels-photo-7464706.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Moving", alt: "Moving team at work" },
-  { src: "https://images.pexels.com/photos/4246120/pexels-photo-4246120.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Furniture", alt: "Furniture removal" },
-  { src: "https://images.pexels.com/photos/4246109/pexels-photo-4246109.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Before & After", alt: "Before and after cleanup" },
-  { src: "https://images.pexels.com/photos/4246202/pexels-photo-4246202.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Junk Removal", alt: "Heavy debris removal" },
-  { src: "https://images.pexels.com/photos/7464701/pexels-photo-7464701.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Moving", alt: "Loading moving truck" },
-  { src: "https://images.pexels.com/photos/6195122/pexels-photo-6195122.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Furniture", alt: "Old furniture haul-away" },
-  { src: "https://images.pexels.com/photos/4506270/pexels-photo-4506270.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Before & After", alt: "Property transformation" },
-  { src: "https://images.pexels.com/photos/4246197/pexels-photo-4246197.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Junk Removal", alt: "Garage cleanout" },
-  { src: "https://images.pexels.com/photos/7464707/pexels-photo-7464707.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Moving", alt: "Packing and organizing" },
-  { src: "https://images.pexels.com/photos/4246121/pexels-photo-4246121.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Furniture", alt: "Dining set removal" },
-  { src: "https://images.pexels.com/photos/4246203/pexels-photo-4246203.jpeg?auto=compress&cs=tinysrgb&w=1200", category: "Before & After", alt: "Yard debris removal" },
-];
+type Tab = string;
+
+/* ─── API Helpers ─── */
+async function fetchCategories(): Promise<Category[]> {
+  const res = await fetch("/api/gallery/categories");
+  const data = await res.json();
+  return data.categories || [];
+}
+
+async function fetchImages(category?: string): Promise<GalleryImage[]> {
+  const url = category && category !== "all"
+    ? `/api/gallery?category=${encodeURIComponent(category)}&limit=200`
+    : "/api/gallery?limit=200";
+  const res = await fetch(url);
+  const data = await res.json();
+  return data.images || [];
+}
+
+/* ─── Data ─── */
+const ALL_TAB = "All";
 
 /* ─── Animated Counter for header ─── */
 function AnimatedCounter({ to, suffix }: { to: number; suffix: string }) {
@@ -70,10 +92,18 @@ function AnimatedCounter({ to, suffix }: { to: number; suffix: string }) {
 }
 
 /* ─── Filter Pills ─── */
-function FilterPills({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+function FilterPills({
+  tabs,
+  active,
+  onChange,
+}: {
+  tabs: string[];
+  active: Tab;
+  onChange: (t: Tab) => void;
+}) {
   return (
     <div className="relative mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-2">
-      {TABS.map((t) => {
+      {tabs.map((t) => {
         const isActive = active === t;
         return (
           <button
@@ -194,18 +224,35 @@ function Lightbox({
 
 /* ─── Main Page ─── */
 export default function GalleryPage() {
-  const [active, setActive] = useState<Tab>("All");
+  const [active, setActive] = useState<Tab>(ALL_TAB);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [transitioning, setTransitioning] = useState(false);
-  const [displayed, setDisplayed] = useState<GalleryItem[]>(ITEMS);
+
+  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
+    queryKey: ["gallery-categories"],
+    queryFn: fetchCategories,
+  });
+
+  const activeCategorySlug = active === ALL_TAB ? undefined : categories?.find((c) => c.name === active)?.slug;
+
+  const { data: apiImages, isLoading: imagesLoading } = useQuery<GalleryImage[]>({
+    queryKey: ["gallery-images", activeCategorySlug || "all"],
+    queryFn: () => fetchImages(activeCategorySlug),
+  });
+
+  const tabs = categories ? [ALL_TAB, ...categories.filter((c) => c.is_active).map((c) => c.name)] : [ALL_TAB];
+
+  const items: GalleryItem[] = (apiImages || []).map((img) => ({
+    src: img.cloudinary_url,
+    category: img.category,
+    alt: img.title,
+  }));
 
   const changeFilter = useCallback(
     (tab: Tab) => {
       if (tab === active) return;
       setTransitioning(true);
       setTimeout(() => {
-        const next = tab === "All" ? ITEMS : ITEMS.filter((i) => i.category === tab);
-        setDisplayed(next);
         setActive(tab);
         setTransitioning(false);
       }, 200);
@@ -216,11 +263,11 @@ export default function GalleryPage() {
   const openLightbox = useCallback((idx: number) => setLightboxIndex(idx), []);
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
   const prevImage = useCallback(() => {
-    setLightboxIndex((i) => (i === null ? null : i === 0 ? displayed.length - 1 : i - 1));
-  }, [displayed.length]);
+    setLightboxIndex((i) => (i === null ? null : i === 0 ? items.length - 1 : i - 1));
+  }, [items.length]);
   const nextImage = useCallback(() => {
-    setLightboxIndex((i) => (i === null ? null : i === displayed.length - 1 ? 0 : i + 1));
-  }, [displayed.length]);
+    setLightboxIndex((i) => (i === null ? null : i === items.length - 1 ? 0 : i + 1));
+  }, [items.length]);
 
   return (
     <>
@@ -246,37 +293,54 @@ export default function GalleryPage() {
             Real jobs. Real results. Jackson, MS.
           </p>
           <div className="mt-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium" style={{ borderColor: "#e2e8f0", color: "#64748b" }}>
-            <AnimatedCounter to={500} suffix="+" /> jobs documented
+            <AnimatedCounter to={apiImages?.length || 0} suffix="+" /> jobs documented
           </div>
           <p className="mt-3 text-xs text-gray-400">Click any photo to view full size</p>
         </div>
 
-        <FilterPills active={active} onChange={changeFilter} />
+        {categoriesLoading ? (
+          <div className="mt-10 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" /> Loading categories...
+          </div>
+        ) : (
+          <FilterPills tabs={tabs} active={active} onChange={changeFilter} />
+        )}
       </section>
 
       {/* Masonry Grid */}
       <section className="relative overflow-hidden px-6 pb-24 md:px-10">
         <div className="pointer-events-none absolute -bottom-40 -left-40 h-[400px] w-[400px] rounded-full bg-accent/5 blur-3xl" />
         <div className="gallery-grid relative mx-auto max-w-7xl">
-          {displayed.map((item, i) => (
-            <div
-              key={item.src}
-              className={`gallery-item ${transitioning ? "gallery-item-exit" : "gallery-item-enter"}`}
-              style={{
-                transitionDelay: transitioning ? "0ms" : `${i * 60}ms`,
-              }}
-              onClick={() => openLightbox(i)}
-            >
-              <img src={item.src} alt={item.alt} loading="lazy" className="h-auto w-full object-cover" />
-              <div className="gallery-hover-overlay" />
-              <div className="gallery-hover-content">
-                <span className="gallery-category-badge">{item.category}</span>
-                <div className="gallery-zoom-icon">
-                  <ZoomIn className="h-5 w-5 text-white" />
+          {imagesLoading && (
+            <div className="col-span-full flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" /> Loading images...
+            </div>
+          )}
+          {!imagesLoading && items.length === 0 && (
+            <div className="col-span-full py-20 text-center text-sm text-muted-foreground">
+              No images in this category yet.
+            </div>
+          )}
+          {!imagesLoading &&
+            items.map((item, i) => (
+              <div
+                key={item.src + i}
+                className={`gallery-item ${transitioning ? "gallery-item-exit" : "gallery-item-enter"}`}
+                style={{
+                  transitionDelay: transitioning ? "0ms" : `${i * 60}ms`,
+                }}
+                onClick={() => openLightbox(i)}
+              >
+                <img src={item.src} alt={item.alt} loading="lazy" className="h-auto w-full object-cover" />
+                <div className="gallery-hover-overlay" />
+                <div className="gallery-hover-content">
+                  <span className="gallery-category-badge">{item.category}</span>
+                  <div className="gallery-zoom-icon">
+                    <ZoomIn className="h-5 w-5 text-white" />
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       </section>
 
@@ -284,7 +348,7 @@ export default function GalleryPage() {
       <AnimatePresence>
         {lightboxIndex !== null && (
           <Lightbox
-            items={displayed}
+            items={items}
             index={lightboxIndex}
             onClose={closeLightbox}
             onPrev={prevImage}

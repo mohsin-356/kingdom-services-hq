@@ -48,7 +48,7 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="font-display text-xl text-foreground">7. Service Area</h2>
-            <p className="mt-2">Our primary service area is Jackson, MS and surrounding cities within 50 miles. Jobs outside this radius may be subject to additional travel fees and are accepted at our discretion.</p>
+            <p className="mt-2">Our primary service area is Jackson, MS and surrounding cities within 130 miles. Jobs outside this radius may be subject to additional travel fees and are accepted at our discretion.</p>
           </section>
           <section>
             <h2 className="font-display text-xl text-foreground">8. Changes to Terms</h2>

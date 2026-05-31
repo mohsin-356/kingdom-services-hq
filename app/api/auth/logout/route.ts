@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
-import { clearAuthCookie } from "@/lib/auth";
+import { cookies } from "next/headers";
 
 export async function POST() {
-  await clearAuthCookie();
+  const cookieStore = await cookies();
+  cookieStore.set("next-auth.session-token", "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 0,
+    path: "/",
+  });
+
   return NextResponse.json({ success: true });
 }

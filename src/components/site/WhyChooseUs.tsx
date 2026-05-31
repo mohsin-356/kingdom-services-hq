@@ -6,12 +6,13 @@ import { ScrollReveal } from "./ScrollReveal";
 import { MagicCard } from "./MagicCard";
 
 const FEATURES = [
-  ["Same-Day Service Available", "Need it gone today? We'll make it happen."],
-  ["Licensed & Insured", "Fully covered so you have zero liability."],
-  ["Flat Rate Pricing", "No hidden fees. You know the cost before we start."],
-  ["Eco-Friendly Disposal", "We donate, recycle, and properly dispose."],
-  ["4 Years Local Experience", "We know Jackson and the surrounding areas."],
-  ["3-Man Expert Crew", "More hands = faster job. We work efficiently."],
+  ["Pricing Negotiable", "No two jobs are the same; we work with your budget."],
+  ["Photos Required for Accurate Quotes", "Ensures fair, transparent pricing."],
+  ["Same-Day Service Available", "We move fast when you need us."],
+  ["Licensed & Insured", "Zero liability on your end."],
+  ["Hazardous Cleanup Certified", "Rotten food, meat, biohazard waste handled safely."],
+  ["130-Mile Service Radius", "Jackson to surrounding areas, all covered."],
+  ["3-Man Expert Crew", "More hands, faster job, better results."],
 ];
 
 export function WhyChooseUs() {

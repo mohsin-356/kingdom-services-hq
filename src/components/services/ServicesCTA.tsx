@@ -46,7 +46,7 @@ export function ServicesCTA() {
 
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-500">
           No obligation. No hidden fees. Just a professional 3-man crew that
-          shows up and gets it done — serving Jackson, MS and 30–50 miles out.
+          shows up and gets it done — serving Jackson, MS and up to 130 miles out.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-4">

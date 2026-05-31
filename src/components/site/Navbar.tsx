@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
+import { LogoutDialog } from "@/components/site/LogoutDialog";
 import {
   Crown,
   Menu,
@@ -24,6 +26,9 @@ import {
   Circle,
   Tv,
   ArrowRight,
+  User,
+  LayoutDashboard,
+  LogOut,
 } from "lucide-react";
 import { SERVICE_DETAILS } from "@/lib/service-detail-data";
 
@@ -60,6 +65,9 @@ export function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const { data: session, status } = useSession();
+  const userRole = session?.user?.role;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -230,15 +238,40 @@ export function Navbar() {
             ))}
           </ul>
 
-          {/* CTA Button */}
+          {/* CTA Button / User Menu */}
           <div className="flex items-center gap-2">
-            <Link
-              href="/booking"
-              className="hidden items-center gap-2 rounded-full bg-[#0A1628] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/20 transition-all hover:bg-[#0D1F3C] hover:shadow-xl hover:shadow-black/30 md:inline-flex"
-            >
-              Let&apos;s Build
-              <span className="h-2 w-2 rounded-full bg-[#1E6FFF] animate-pulse" />
-            </Link>
+            {status === 'loading' ? (
+              <div className="hidden h-9 w-24 animate-pulse rounded-full bg-muted md:block" />
+            ) : userRole === 'admin' ? (
+              null
+            ) : userRole === 'user' ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="hidden items-center gap-2 rounded-full bg-[#1E6FFF] px-4 py-2 text-sm font-medium text-white transition-all hover:bg-[#1557CC] md:inline-flex"
+                >
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-xs font-bold">
+                    {session?.user?.name?.charAt(0).toUpperCase() || <User size={12} />}
+                  </div>
+                  <span className="hidden max-w-[100px] truncate sm:inline">{session?.user?.name?.split(" ")[0]}</span>
+                </Link>
+                <button
+                  onClick={() => setLogoutOpen(true)}
+                  className="hidden items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive md:inline-flex"
+                  aria-label="Logout"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden items-center gap-2 rounded-full bg-[#1E6FFF] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-[#1557CC] md:inline-flex"
+              >
+                <User className="h-4 w-4" />
+                Login
+              </Link>
+            )}
 
             {/* Mobile Hamburger */}
             <button
@@ -384,17 +417,44 @@ export function Navbar() {
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/booking"
-                className="mt-6 flex items-center justify-center gap-2 rounded-full bg-[#0A1628] py-3.5 text-sm font-semibold text-white"
-              >
-                Let&apos;s Build
-                <span className="h-2 w-2 rounded-full bg-[#1E6FFF]" />
-              </Link>
+              {status === 'loading' ? (
+                <div className="mt-6 h-12 w-full animate-pulse rounded-full bg-muted" />
+              ) : userRole === 'admin' ? (
+                null
+              ) : userRole === 'user' ? (
+                <>
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="mt-6 flex items-center justify-center gap-2 rounded-full bg-[#1E6FFF] py-3.5 text-sm font-semibold text-white"
+                  >
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-xs font-bold">
+                      {session?.user?.name?.charAt(0).toUpperCase() || <User size={12} />}
+                    </div>
+                    {session?.user?.name?.split(" ")[0] || "My Account"}
+                  </Link>
+                  <button
+                    onClick={() => { setOpen(false); setLogoutOpen(true); }}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-border bg-surface py-3.5 text-sm font-semibold text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <LogOut className="h-4 w-4" /> Logout
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="mt-6 flex items-center justify-center gap-2 rounded-full bg-[#1E6FFF] py-3.5 text-sm font-semibold text-white"
+                >
+                  <User className="h-4 w-4" />
+                  Login
+                </Link>
+              )}
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+      <LogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} onConfirm={() => { setLogoutOpen(false); window.location.href = "/"; }} />
     </>
   );
 }
