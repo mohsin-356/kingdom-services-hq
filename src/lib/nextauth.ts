@@ -41,7 +41,10 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         try {
-          if (!credentials?.email || !credentials?.password) return null;
+          if (!credentials?.email || !credentials?.password) {
+            console.error("[Auth] Missing email or password in credentials");
+            return null;
+          }
 
           const email = credentials.email.trim().toLowerCase();
           const typedPassword = credentials.password.trim();
@@ -52,15 +55,25 @@ export const authOptions: NextAuthOptions = {
             process.env.ADMIN_PASSWORD || "KCS@Admin2024!"
           ).trim();
 
+          console.log("[Auth] Login attempt:", { email, isAdminEmail: email === adminEmail });
+          console.log("[Auth] Env ADMIN_EMAIL:", process.env.ADMIN_EMAIL ? "set" : "not set (using fallback)");
+          console.log("[Auth] Env ADMIN_PASSWORD:", process.env.ADMIN_PASSWORD ? "set (len=" + process.env.ADMIN_PASSWORD.length + ")" : "not set (using fallback)");
+
           await connectDB();
 
           // ─── ADMIN PATH ────────────────────────────────────────────
           if (email === adminEmail) {
-            if (typedPassword !== adminPassword) return null;
+            console.log("[Auth] Admin path matched for email:", email);
+            if (typedPassword !== adminPassword) {
+              console.error("[Auth] Admin plain-text password mismatch. Typed len:", typedPassword.length, "Env len:", adminPassword.length);
+              return null;
+            }
 
             let admin = await User.findOne({ email }).select("+password");
+            console.log("[Auth] Admin DB lookup:", admin ? "found (id=" + admin._id + ")" : "not found");
 
             if (!admin) {
+              console.log("[Auth] Creating new admin user in DB...");
               await User.create({
                 name: "Admin",
                 email,
@@ -68,21 +81,29 @@ export const authOptions: NextAuthOptions = {
                 role: "admin",
               });
               admin = await User.findOne({ email }).select("+password");
+              console.log("[Auth] Admin created and refetched:", admin ? "success" : "failed");
             } else {
               const hashOk = admin.password
                 ? await bcrypt.compare(typedPassword, admin.password)
                 : false;
+              console.log("[Auth] Admin bcrypt.compare result:", hashOk, "DB has password:", !!admin.password);
               if (!hashOk) {
+                console.log("[Auth] Hash mismatch — rehashing admin password...");
                 await User.updateOne(
                   { _id: admin._id },
                   { $set: { password: await bcrypt.hash(adminPassword, 12) } }
                 );
                 admin = await User.findOne({ email }).select("+password");
+                console.log("[Auth] Admin password rehashed and refetched");
               }
             }
 
-            if (!admin) return null;
+            if (!admin) {
+              console.error("[Auth] Admin user is null after create/update");
+              return null;
+            }
 
+            console.log("[Auth] Admin login SUCCESS for:", email);
             return {
               id: admin._id.toString(),
               name: admin.name,

@@ -18,7 +18,6 @@ const GalleryCategorySchema = new Schema<IGalleryCategory>({
   is_active:   { type: Boolean, default: true },
 }, { timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } })
 
-GalleryCategorySchema.index({ slug: 1 })
 GalleryCategorySchema.index({ order: 1 })
 
 export const GalleryCategory = mongoose.models.GalleryCategory ||
