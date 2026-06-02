@@ -52,7 +52,7 @@ export function Hero() {
         <motion.div className="absolute inset-0 h-[120%] w-full" style={{ y: videoY }}>
           <img
             src={HERO_POSTER}
-            alt="Moving truck on the road"
+            alt=""
             className="h-full w-full object-cover"
             loading="eager"
           />
@@ -212,7 +212,7 @@ export function Hero() {
           </div>
 
           {/* Branded Truck — positioned on the right, overlapping the bottom edge on desktop */}
-          <div className="pointer-events-none absolute right-0 bottom-0 z-10 hidden w-[45%] max-w-[520px] translate-y-[18%] translate-x-[5%] lg:block">
+          <div className="pointer-events-none absolute right-0 bottom-0 z-10 hidden w-[36%] max-w-[400px] translate-y-[12%] translate-x-[3%] lg:block">
             <BrandedTruck className="h-auto w-full drop-shadow-2xl" />
           </div>
         </motion.div>
@@ -224,7 +224,7 @@ export function Hero() {
             initial={{ x: -30, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ delay: 1.0, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden max-w-xs rounded-[1.5rem] border border-white/20 bg-white/10 p-4 shadow-2xl shadow-black/20 backdrop-blur-2xl sm:block md:rounded-[2rem] md:p-5"
+            className="hidden max-w-[15rem] rounded-2xl border border-white/20 bg-white/10 p-3 shadow-2xl shadow-black/20 backdrop-blur-2xl sm:block md:p-4"
             style={{
               background:
                 "linear-gradient(135deg, oklch(1 0 0 / 0.12), oklch(1 0 0 / 0.05))",
@@ -235,7 +235,7 @@ export function Hero() {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
                     key={i}
-                    className="h-3.5 w-3.5 fill-amber-300 text-amber-300"
+                    className="h-3 w-3 fill-amber-300 text-amber-300"
                   />
                 ))}
               </div>
@@ -243,15 +243,15 @@ export function Hero() {
                 4.9 Rating
               </span>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-2 grid grid-cols-2 gap-2">
               <div>
-                <div className="font-display text-2xl text-white">4+</div>
+                <div className="font-display text-lg text-white">4+</div>
                 <div className="text-[10px] uppercase tracking-wider text-white/55">
                   Years exp.
                 </div>
               </div>
               <div>
-                <div className="font-display text-2xl text-white">500+</div>
+                <div className="font-display text-lg text-white">500+</div>
                 <div className="text-[10px] uppercase tracking-wider text-white/55">
                   Jobs done
                 </div>
@@ -259,10 +259,10 @@ export function Hero() {
             </div>
             <Link
               href="/booking"
-              className="mt-3 inline-flex items-center gap-2 self-start rounded-full bg-white py-2 pl-2 pr-4 text-sm font-semibold text-primary transition-transform hover:scale-[1.02]"
+              className="mt-2 inline-flex items-center gap-2 self-start rounded-full bg-white py-1.5 pl-2 pr-3 text-xs font-semibold text-primary transition-transform hover:scale-[1.02]"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-primary">
-                <Truck className="h-3.5 w-3.5 text-white" />
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-primary">
+                <Truck className="h-3 w-3 text-white" />
               </span>
               Book Now
             </Link>

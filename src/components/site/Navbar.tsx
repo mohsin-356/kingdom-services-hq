@@ -79,7 +79,7 @@ export function Navbar() {
   return (
     <>
       <motion.header
-        className="fixed top-0 left-0 right-0 z-50 px-4 pt-4 md:px-6"
+        className="fixed top-0 left-0 right-0 z-50 px-4 pt-5 md:px-6 md:pt-6"
         initial={false}
       >
         <motion.nav

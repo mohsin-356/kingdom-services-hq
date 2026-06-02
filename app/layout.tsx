@@ -35,7 +35,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
       </head>
-      <body className="cursor-none">
+      <body className="cursor-none" suppressHydrationWarning>
         <CustomCursor />
         <SessionProvider>
           <QueryProvider>
